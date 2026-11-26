@@ -39,7 +39,7 @@ Red flags (off-platform contact, unpaid work, an unverified client with no histo
 ## Install
 
 ```bash
-pip install git+https://github.com/abhishek-growth-dev/upwork-job-scorer
+pip install git+https://github.com/abhishekbhambhana/upwork-job-scorer
 ```
 
 Python 3.10+, no dependencies.
@@ -83,4 +83,4 @@ python -m unittest discover -s tests -v
 
 I have run Upwork accounts since 2019: 50+ accounts, 1,000+ contracts. The first filter on every job is the same few checks, and they belong in code. The full system I use lives at [Upwork Growth Desk](https://upgrowthdesk.com).
 
-MIT licensed. Built by [Abhishek Bhambhana](https://github.com/abhishek-growth-dev).
+MIT licensed. Built by [Abhishek Bhambhana](https://github.com/abhishekbhambhana).

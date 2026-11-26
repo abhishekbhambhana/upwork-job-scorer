@@ -18,7 +18,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/abhishek-growth-dev/upwork-job-scorer"
+Homepage = "https://github.com/abhishekbhambhana/upwork-job-scorer"
 
 [project.scripts]
 upwork-job-scorer = "upwork_job_scorer.cli:main"
