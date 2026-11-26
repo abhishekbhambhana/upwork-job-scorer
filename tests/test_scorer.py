@@ -1,0 +1,77 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from upwork_job_scorer import Job, Profile, score_job, score_many  # noqa: E402
+
+PROFILE = Profile(skills=["react", "node.js", "aws"], min_fixed=500, min_hourly=30)
+
+GOOD = Job(
+    title="Senior React + Node.js developer for long-term SaaS work",
+    description=(
+        "We have an existing codebase (React, Node.js on AWS) and a clear scope for the next "
+        "three milestones. Deliverables and Figma files are ready. Ongoing work, about 20 hours "
+        "a week, with a deadline for the first release in six weeks. " * 2
+    ),
+    budget=60, hourly=True, payment_verified=True, client_spend=85_000,
+    hire_rate=0.8, client_rating=4.9, proposals=12, skills=["React", "Node.js", "AWS"],
+)
+
+BAD = Job(
+    title="Quick task, cheap",
+    description="Simple task, should take 1 hour. Contact me on telegram.",
+    budget=20, payment_verified=False, client_spend=0,
+)
+
+
+class ScorerTests(unittest.TestCase):
+    def test_good_job_grades_a(self):
+        s = score_job(GOOD, PROFILE)
+        self.assertGreaterEqual(s.total, 80, s.as_dict())
+        self.assertEqual(s.grade, "A")
+        self.assertEqual(s.red_flags, [])
+
+    def test_bad_job_is_capped_and_flagged(self):
+        s = score_job(BAD, PROFILE)
+        self.assertLessEqual(s.total, 45)
+        self.assertEqual(s.grade, "D")
+        self.assertTrue(any("telegram" in f for f in s.red_flags))
+
+    def test_parts_never_exceed_max(self):
+        for job in (GOOD, BAD):
+            for part in score_job(job, PROFILE).parts:
+                self.assertGreaterEqual(part.points, 0)
+                self.assertLessEqual(part.points, part.max_points)
+
+    def test_missing_budget_is_neutral(self):
+        job = Job(title="React app", description="Need help with a React app.", budget=None)
+        part = next(p for p in score_job(job, PROFILE).parts if p.name == "budget")
+        self.assertEqual(part.points, 10)
+
+    def test_skill_match_respects_word_edges(self):
+        job = Job(title="Reactivate old accounts", description="CRM cleanup work only.")
+        part = next(p for p in score_job(job, PROFILE).parts if p.name == "fit")
+        self.assertEqual(part.points, 0)
+
+    def test_score_many_sorts_best_first(self):
+        ranked = score_many([BAD, GOOD], PROFILE)
+        self.assertIs(ranked[0][0], GOOD)
+
+    def test_cli_json(self):
+        out = subprocess.run(
+            [sys.executable, "-m", "upwork_job_scorer.cli", str(ROOT / "examples" / "jobs.json"),
+             "--skills", "react,node.js,aws", "--json"],
+            capture_output=True, text=True, check=True, env={"PYTHONPATH": str(ROOT / "src")},
+        )
+        data = json.loads(out.stdout)
+        self.assertEqual(len(data), 3)
+        self.assertGreaterEqual(data[0]["total"], data[-1]["total"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Senior React + Node.js developer for long-term SaaS work",
+    "description": "We have an existing codebase (React, Node.js on AWS) and a clear scope for the next three milestones. Deliverables and Figma files are ready. Ongoing work, about 20 hours a week, with a deadline for the first release in six weeks. We review code weekly and pay on time.",
+    "budget": 60,
+    "hourly": true,
+    "payment_verified": true,
+    "client_spend": 85000,
+    "hire_rate": 0.8,
+    "client_rating": 4.9,
+    "proposals": 12,
+    "skills": ["React", "Node.js", "AWS"]
+  },
+  {
+    "title": "Fix checkout bug on Shopify store",
+    "description": "Our Shopify checkout drops the discount code on mobile. Need someone to find and fix it this week. Budget is fixed.",
+    "budget": 250,
+    "payment_verified": true,
+    "client_spend": 3200,
+    "hire_rate": 0.5,
+    "client_rating": 4.6,
+    "proposals": 35,
+    "skills": ["Shopify", "Liquid"]
+  },
+  {
+    "title": "Quick task, cheap",
+    "description": "Simple task, should take 1 hour. Contact me on telegram.",
+    "budget": 20,
+    "payment_verified": false,
+    "client_spend": 0
+  }
+]

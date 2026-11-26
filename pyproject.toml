@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "upwork-job-scorer"
+version = "0.1.0"
+description = "Score Upwork job posts 0 to 100 before you spend Connects."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Abhishek Bhambhana" }]
+requires-python = ">=3.10"
+keywords = ["upwork", "freelancing", "lead-scoring", "proposals", "cli"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Environment :: Console",
+]
+
+[project.urls]
+Homepage = "https://github.com/abhishek-growth-dev/upwork-job-scorer"
+
+[project.scripts]
+upwork-job-scorer = "upwork_job_scorer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
