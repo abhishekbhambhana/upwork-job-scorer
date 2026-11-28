@@ -1,5 +1,7 @@
 # upwork-job-scorer
 
+[![tests](https://github.com/abhishekbhambhana/upwork-job-scorer/actions/workflows/tests.yml/badge.svg)](https://github.com/abhishekbhambhana/upwork-job-scorer/actions/workflows/tests.yml) ![Python 3.10 to 3.13](https://img.shields.io/badge/python-3.10%20to%203.13-2F6A3A) [![MIT license](https://img.shields.io/badge/license-MIT-2F6A3A)](LICENSE) [![release](https://img.shields.io/github/v/release/abhishekbhambhana/upwork-job-scorer?color=2F6A3A)](https://github.com/abhishekbhambhana/upwork-job-scorer/releases)
+
 Score an Upwork job post from 0 to 100 before you spend Connects on it.
 
 Most bidders lose their Connects on jobs that were never going to hire. This library reads the post and the client panel and gives you a grade and a short reason for every point, so you can skip the bad ones in seconds.
@@ -81,6 +83,6 @@ python -m unittest discover -s tests -v
 
 ## Why this exists
 
-I have run Upwork accounts since 2019: 50+ accounts, 1,000+ contracts. The first filter on every job is the same few checks, and they belong in code. The full system I use lives at [Upwork Growth Desk](https://upgrowthdesk.com).
+I have worked on Upwork since 2019 with 50+ freelancers and agencies and helped win 1,000+ contracts. The first filter on every job is the same few checks, and they belong in code. More about how I work at [Upwork Growth Desk](https://upgrowthdesk.com).
 
 MIT licensed. Built by [Abhishek Bhambhana](https://github.com/abhishekbhambhana).

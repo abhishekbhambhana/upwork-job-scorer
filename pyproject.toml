@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "upwork-job-scorer"
-version = "0.1.0"
+version = "1.0.0"
 description = "Score Upwork job posts 0 to 100 before you spend Connects."
 readme = "README.md"
 license = { text = "MIT" }
