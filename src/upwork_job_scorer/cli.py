@@ -2,10 +2,12 @@
 
     upwork-job-scorer job.json --skills "react,node.js,aws" --min-fixed 500
     upwork-job-scorer jobs.json --skills react,node.js --json
+    upwork-job-scorer jobs.csv --skills react,node.js
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 
@@ -14,7 +16,39 @@ from .scorer import Job, Profile, score_many
 FIELDS = set(Job.__dataclass_fields__)
 
 
+NUMBERS = {"budget", "client_spend", "client_rating"}
+YES = {"yes", "true", "1", "y"}
+
+
+def _from_csv(row: dict) -> dict:
+    """Turn spreadsheet text into job fields. Empty cells are left out."""
+    out: dict = {}
+    for key, raw in row.items():
+        key, value = (key or "").strip().lower(), (raw or "").strip() if isinstance(raw, str) else ""
+        if key not in FIELDS or not value:
+            continue
+        try:
+            if key in NUMBERS:
+                out[key] = float(value.replace("$", "").replace(",", ""))
+            elif key == "proposals":
+                out[key] = int(value)
+            elif key == "hire_rate":
+                out[key] = float(value[:-1]) / 100 if value.endswith("%") else float(value)
+            elif key in ("hourly", "payment_verified"):
+                out[key] = value.lower() in YES
+            elif key == "skills":
+                out[key] = [s.strip() for s in value.split(";") if s.strip()]
+            else:
+                out[key] = value
+        except ValueError:
+            raise ValueError(f"'{value}' is not a number (column {key})") from None
+    return out
+
+
 def _load(path: str) -> list[Job]:
+    if path.lower().endswith(".csv"):
+        with open(path, encoding="utf-8-sig", newline="") as fh:
+            return _to_jobs([_from_csv(row) for row in csv.DictReader(fh)])
     with (sys.stdin if path == "-" else open(path, encoding="utf-8")) as fh:
         data = json.load(fh)
     return _to_jobs(data if isinstance(data, list) else [data])
@@ -39,7 +73,7 @@ def _bar(points: float, max_points: float, width: int = 20) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="upwork-job-scorer", description="Score Upwork job posts 0 to 100.")
-    ap.add_argument("file", help="JSON file with one job or a list of jobs ('-' for stdin)")
+    ap.add_argument("file", help="JSON or CSV file with one or more jobs ('-' for JSON on stdin)")
     ap.add_argument("--skills", default="", help="comma-separated skills to match")
     ap.add_argument("--min-fixed", type=float, default=300.0, help="smallest fixed budget worth a bid")
     ap.add_argument("--min-hourly", type=float, default=25.0, help="smallest hourly rate worth a bid")
