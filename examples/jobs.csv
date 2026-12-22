@@ -1,0 +1,3 @@
+title,description,budget,hourly,payment_verified,client_spend,hire_rate,client_rating,proposals,skills
+React dashboard for logistics SaaS,"Existing codebase in React and Node.js. Scope and milestones are written, ongoing work after launch.",55,yes,yes,"$42,000",75%,4.8,15,React; Node.js
+Quick landing page,Simple task for a landing page. Lowest price wins.,40,no,no,,,,60,HTML

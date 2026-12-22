@@ -101,6 +101,15 @@ class ScorerTests(unittest.TestCase):
             self.assertIn(message, out.stderr)
             self.assertNotIn("Traceback", out.stderr)
 
+    def test_cli_reads_csv(self):
+        out = self.run_cli(str(ROOT / "examples" / "jobs.csv"), "--skills", "react,node.js", "--json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        data = json.loads(out.stdout)
+        self.assertEqual(data[0]["title"], "React dashboard for logistics SaaS")
+        client = next(p for p in data[0]["parts"] if p["name"] == "client")
+        self.assertIn("$42,000 spent", client["reasons"])
+        self.assertIn("hires 75% of posts", client["reasons"])
+
     def test_cli_explains_missing_file(self):
         out = self.run_cli("nope.json")
         self.assertEqual(out.returncode, 2)
