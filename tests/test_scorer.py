@@ -58,6 +58,17 @@ class ScorerTests(unittest.TestCase):
         part = next(p for p in score_job(job, PROFILE).parts if p.name == "fit")
         self.assertEqual(part.points, 0)
 
+    def test_intent_ignores_phrases_inside_other_words(self):
+        job = Job(title="Standard cyclone report", description="A special agenda.")
+        part = next(p for p in score_job(job, PROFILE).parts if p.name == "intent")
+        self.assertFalse(any("mentions" in r for r in part.reasons), part.reasons)
+
+    def test_intent_counts_plurals(self):
+        job = Job(title="React app", description="Three milestones, specs ready.")
+        part = next(p for p in score_job(job, PROFILE).parts if p.name == "intent")
+        self.assertIn("+ mentions 'milestone'", part.reasons)
+        self.assertIn("+ mentions 'spec'", part.reasons)
+
     def test_score_many_sorts_best_first(self):
         ranked = score_many([BAD, GOOD], PROFILE)
         self.assertIs(ranked[0][0], GOOD)
