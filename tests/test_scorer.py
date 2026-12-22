@@ -83,6 +83,29 @@ class ScorerTests(unittest.TestCase):
         self.assertEqual(len(data), 3)
         self.assertGreaterEqual(data[0]["total"], data[-1]["total"])
 
+    def run_cli(self, *args, stdin=""):
+        return subprocess.run(
+            [sys.executable, "-m", "upwork_job_scorer.cli", *args], input=stdin,
+            capture_output=True, text=True, env={"PYTHONPATH": str(ROOT / "src")},
+        )
+
+    def test_cli_explains_bad_input(self):
+        cases = {
+            "{not json": "not valid JSON",
+            '[{"title": "React app"}]': "job 1 is missing: description",
+            "[3]": "job 1 is not an object",
+        }
+        for text, message in cases.items():
+            out = self.run_cli("-", stdin=text)
+            self.assertEqual(out.returncode, 2)
+            self.assertIn(message, out.stderr)
+            self.assertNotIn("Traceback", out.stderr)
+
+    def test_cli_explains_missing_file(self):
+        out = self.run_cli("nope.json")
+        self.assertEqual(out.returncode, 2)
+        self.assertIn("can't read nope.json", out.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

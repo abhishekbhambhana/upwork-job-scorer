@@ -17,8 +17,19 @@ FIELDS = set(Job.__dataclass_fields__)
 def _load(path: str) -> list[Job]:
     with (sys.stdin if path == "-" else open(path, encoding="utf-8")) as fh:
         data = json.load(fh)
-    items = data if isinstance(data, list) else [data]
-    return [Job(**{k: v for k, v in item.items() if k in FIELDS}) for item in items]
+    return _to_jobs(data if isinstance(data, list) else [data])
+
+
+def _to_jobs(items: list) -> list[Job]:
+    jobs = []
+    for n, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            raise ValueError(f"job {n} is not an object with fields")
+        missing = [f for f in ("title", "description") if not item.get(f)]
+        if missing:
+            raise ValueError(f"job {n} is missing: {', '.join(missing)}")
+        jobs.append(Job(**{k: v for k, v in item.items() if k in FIELDS}))
+    return jobs
 
 
 def _bar(points: float, max_points: float, width: int = 20) -> str:
@@ -40,7 +51,15 @@ def main(argv: list[str] | None = None) -> int:
         min_fixed=args.min_fixed,
         min_hourly=args.min_hourly,
     )
-    ranked = score_many(_load(args.file), profile)
+    try:
+        jobs = _load(args.file)
+    except OSError as e:
+        ap.error(f"can't read {args.file}: {e.strerror}")
+    except json.JSONDecodeError as e:
+        ap.error(f"{args.file} is not valid JSON (line {e.lineno}: {e.msg})")
+    except ValueError as e:
+        ap.error(str(e))
+    ranked = score_many(jobs, profile)
 
     if args.json:
         print(json.dumps([{"title": j.title, **s.as_dict()} for j, s in ranked], indent=2))
