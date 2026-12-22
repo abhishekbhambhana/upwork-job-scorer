@@ -110,6 +110,14 @@ class ScorerTests(unittest.TestCase):
         self.assertIn("$42,000 spent", client["reasons"])
         self.assertIn("hires 75% of posts", client["reasons"])
 
+    def test_cli_min_score_hides_weak_jobs(self):
+        jobs = str(ROOT / "examples" / "jobs.json")
+        out = self.run_cli(jobs, "--skills", "react,node.js,aws", "--min-score", "65", "--json")
+        data = json.loads(out.stdout)
+        self.assertTrue(data)
+        self.assertTrue(all(j["total"] >= 65 for j in data))
+        self.assertIn("No jobs scored 101", self.run_cli(jobs, "--min-score", "101").stdout)
+
     def test_cli_explains_missing_file(self):
         out = self.run_cli("nope.json")
         self.assertEqual(out.returncode, 2)

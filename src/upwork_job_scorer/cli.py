@@ -77,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--skills", default="", help="comma-separated skills to match")
     ap.add_argument("--min-fixed", type=float, default=300.0, help="smallest fixed budget worth a bid")
     ap.add_argument("--min-hourly", type=float, default=25.0, help="smallest hourly rate worth a bid")
+    ap.add_argument("--min-score", type=int, default=0, help="only show jobs that score at least this")
     ap.add_argument("--json", action="store_true", help="print JSON instead of a report")
     args = ap.parse_args(argv)
 
@@ -93,12 +94,14 @@ def main(argv: list[str] | None = None) -> int:
         ap.error(f"{args.file} is not valid JSON (line {e.lineno}: {e.msg})")
     except ValueError as e:
         ap.error(str(e))
-    ranked = score_many(jobs, profile)
+    ranked = [(j, s) for j, s in score_many(jobs, profile) if s.total >= args.min_score]
 
     if args.json:
         print(json.dumps([{"title": j.title, **s.as_dict()} for j, s in ranked], indent=2))
         return 0
 
+    if not ranked:
+        print(f"No jobs scored {args.min_score} or more ({len(jobs)} checked).")
     for job, s in ranked:
         print(f"\n{s.total:>3}/100  [{s.grade}]  {job.title}")
         print(f"         {s.verdict}")

@@ -52,7 +52,7 @@ Python 3.10+, no dependencies.
 upwork-job-scorer examples/jobs.json --skills "react,node.js,aws" --min-fixed 500 --min-hourly 30
 ```
 
-Add `--json` for machine-readable output. Pass `-` to read JSON from stdin.
+Add `--min-score 65` to see only the jobs worth a bid. Add `--json` for machine-readable output. Pass `-` to read JSON from stdin.
 
 Keep your jobs in a spreadsheet? Export it as CSV and pass that instead ([examples/jobs.csv](examples/jobs.csv)). Column names match the job fields below, skills are separated by `;`, and values like `$42,000`, `75%` and `yes` all work.
 
