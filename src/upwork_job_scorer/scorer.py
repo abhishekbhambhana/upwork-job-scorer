@@ -84,6 +84,11 @@ class Score:
         }
 
 
+def _mentions(phrase: str, text: str) -> bool:
+    """True when the phrase stands on its own; a plural 's' is allowed."""
+    return re.search(rf"(?<![a-z0-9]){re.escape(phrase)}s?(?![a-z0-9])", text) is not None
+
+
 def _clamp(v: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, v))
 
@@ -146,11 +151,11 @@ def score_intent(job: Job) -> tuple[Part, list[str]]:
     text = f"{job.title}\n{job.description}".lower()
     pts, why, flags = 10.0, [], []
     for phrase, w in POSITIVE_INTENT.items():
-        if phrase in text:
+        if _mentions(phrase, text):
             pts += w
             why.append(f"+ mentions '{phrase}'")
     for phrase, w in NEGATIVE_INTENT.items():
-        if phrase in text:
+        if _mentions(phrase, text):
             pts += w
             why.append(f"- mentions '{phrase}'")
             if w <= -6:
